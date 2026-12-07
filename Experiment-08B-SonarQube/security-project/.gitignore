@@ -1,0 +1,6 @@
+node_modules/
+.scannerwork/
+.sonar/
+.env
+*.log
+*.backup

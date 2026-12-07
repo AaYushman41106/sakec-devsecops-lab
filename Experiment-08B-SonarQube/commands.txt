@@ -1,0 +1,127 @@
+# ==============================================================================
+# 1. INSTALLATION, MEMORY CONFIGURATION & SONARQUBE SERVER SETUP
+# ==============================================================================
+
+# Verify Docker
+docker --version
+
+# Start Docker
+sudo systemctl start docker
+sudo systemctl status docker --no-pager
+
+# Configure Linux memory settings (required by Elasticsearch inside SonarQube)
+sudo sysctl -w vm.max_map_count=524288
+
+# Download SonarQube
+docker pull sonarqube:community
+
+# Run SonarQube
+docker run -d --name sonarqube -p 9000:9000 sonarqube:community
+
+# Verify container
+docker ps
+
+# Monitor startup (press Ctrl+C to return to terminal without stopping container)
+docker logs -f sonarqube
+
+# Open SonarQube
+firefox-esr http://localhost:9000
+
+# ==============================================================================
+# 2. MANUAL GUI CONFIGURATION (Inside SonarQube Dashboard)
+# ==============================================================================
+# - Sign in (default fresh install credentials: admin / admin, then update password)
+# - Create Project -> Local -> Display Name: "Security Project"
+# - Project Key: "security-project" -> Main branch: "main" -> Locally analyzed
+# - My Account -> Security (http://localhost:9000/account/security)
+# - Generate a User Token (e.g., Name: "Scanner", Expiration: 30 days) and copy it
+
+# ==============================================================================
+# 3. PROJECT FILES & SONARSCANNER IMAGE SETUP
+# ==============================================================================
+
+# Reuse existing project
+cd ~/security-project
+
+# Create JavaScript source file
+nano app.js
+
+# Paste the provided app.js code and save (Ctrl+O, Enter, Ctrl+X)
+
+# Create scanner configuration
+nano sonar-project.properties
+
+# Paste the provided sonar-project.properties content and save
+
+# Download SonarScanner
+docker pull sonarsource/sonar-scanner-cli
+
+# ==============================================================================
+# 4. SECURE AUTHENTICATION & TOKEN VALIDATION
+# ==============================================================================
+
+# Configure authentication securely (paste token when prompted; hidden input)
+unset SONAR_TOKEN
+read -rs SONAR_TOKEN
+export SONAR_TOKEN
+
+# Validate authentication (must return {"valid":true} before scanning)
+curl -s \
+-H "Authorization: Bearer $SONAR_TOKEN" \
+http://localhost:9000/api/authentication/validate
+
+# ==============================================================================
+# 5. SCANNER EXECUTION & TOKEN CLEANUP
+# (Run ONLY after authentication validation returns {"valid":true})
+# ==============================================================================
+
+docker run --rm \
+--network host \
+-e SONAR_TOKEN \
+-v "$(pwd):/usr/src" \
+sonarsource/sonar-scanner-cli
+
+# Open http://localhost:9000 and inspect the analysis results in Security Project
+
+# Remove the token from the current shell environment when finished
+unset SONAR_TOKEN
+
+
+# ==============================================================================
+# 6. COMPLETE FILE CONTENTS
+# ==============================================================================
+
+# --- FILE 1: ~/security-project/app.js ---
+# function calculate(a, b) {
+#     var unused = 100;
+#
+#     if (a > 0) {
+#         return a + b;
+#     } else {
+#         return a + b;
+#     }
+# }
+#
+# console.log(calculate(10, 20));
+
+# --- FILE 2: ~/security-project/app-fixed.js (Optional Improved Code) ---
+# function calculate(a, b) {
+#     return a + b;
+# }
+#
+# console.log(calculate(10, 20));
+
+# --- FILE 3: ~/security-project/sonar-project.properties ---
+# sonar.projectKey=security-project
+# sonar.projectName=Security Project
+# sonar.sources=.
+# sonar.exclusions=node_modules/**,app-fixed.js
+# sonar.host.url=http://localhost:9000
+
+# --- FILE 4: ~/security-project/.gitignore ---
+# node_modules/
+# .scannerwork/
+# .sonar/
+# .env
+# *.log
+# *.backup

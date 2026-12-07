@@ -13,5 +13,7 @@ Experiments
 | [6](./Experiment-06-Docker-Dockerfile/README.md) | Docker Architecture, Lifecycle and Dockerfile | Available |
 | [7](./Experiment-07-Docker-Applications/README.md) | Docker Applications and Operating Systems | Available |
 | [8A](./Experiment-08A-Snyk/README.md) | Snyk Security Testing | Available |
-| 8B | SonarQube Static Code Analysis | Coming Soon |
+| [8B](./Experiment-08B-SonarQube/README.md) | SonarQube Static Code Analysis | Available |
+
+> **Documentation & Execution Status Note:** All nine planned experiment folders covering **Experiments 1–8B** are now documented and available in this repository. Notice that **Status** in the index above reflects **documentation availability** for practical exam preparation, not live execution status for every experiment (for example, in Experiment 8B, SonarQube setup and configuration were completed in the lab environment, while final SonarScanner execution encountered an unresolved HTTP 401 authentication error). Experiment 9 and any subsequent syllabus experiments are outside the current scope of this repository.
 
