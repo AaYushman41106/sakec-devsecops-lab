@@ -1,0 +1,173 @@
+# ==============================================================================
+# 1. VERIFICATION & OPTIONAL INSTALLATION
+# ==============================================================================
+
+# Verify existing installations (reused from Experiments 3 and 4)
+java -version
+mvn -version
+
+# Optional installation if Java or Maven is unavailable
+# sudo apt update
+# sudo apt install openjdk-21-jdk maven -y
+
+# ==============================================================================
+# 2. PRACTICAL EXECUTION (Kali Linux)
+# Note: These commands assume a fresh project directory (~/calculator-project).
+# If ~/calculator-project already exists, inspect its contents (ls -la) before
+# repeating the experiment.
+# ==============================================================================
+
+# Create project
+cd ~
+mkdir calculator-project
+cd calculator-project
+
+mkdir -p src/main/java
+mkdir -p src/test/java
+
+# Create Maven configuration
+nano pom.xml
+
+# Paste pom.xml code and save (Ctrl+O, Enter, Ctrl+X)
+
+# Create Java application
+nano src/main/java/Calculator.java
+
+# Paste Calculator.java code and save (Ctrl+O, Enter, Ctrl+X)
+
+# Create JUnit test
+nano src/test/java/CalculatorTest.java
+
+# Paste CalculatorTest.java code and save (Ctrl+O, Enter, Ctrl+X)
+
+# Build and test
+mvn compile
+mvn test
+mvn package
+
+# Verify JAR file
+ls target
+
+# Run application
+java -cp target/calculator-1.0.jar Calculator
+
+# Prepare project for Jenkins
+sudo mkdir -p /opt/calculator-project
+
+sudo cp -r pom.xml src /opt/calculator-project/
+
+sudo chown -R jenkins:jenkins /opt/calculator-project
+
+# Start Jenkins
+sudo systemctl start jenkins
+sudo systemctl status jenkins --no-pager
+
+# Open Jenkins
+firefox-esr http://localhost:8081
+
+
+# ==============================================================================
+# 3. COMPLETE SOURCE & PIPELINE FILES
+# ==============================================================================
+
+# --- FILE 1: ~/calculator-project/pom.xml ---
+# <project>
+#     <modelVersion>4.0.0</modelVersion>
+#
+#     <groupId>com.demo</groupId>
+#     <artifactId>calculator</artifactId>
+#     <version>1.0</version>
+#
+#     <properties>
+#         <maven.compiler.source>21</maven.compiler.source>
+#         <maven.compiler.target>21</maven.compiler.target>
+#     </properties>
+#
+#     <dependencies>
+#         <dependency>
+#             <groupId>junit</groupId>
+#             <artifactId>junit</artifactId>
+#             <version>4.13.2</version>
+#             <scope>test</scope>
+#         </dependency>
+#     </dependencies>
+# </project>
+
+# --- FILE 2: ~/calculator-project/src/main/java/Calculator.java ---
+# public class Calculator {
+#
+#     public int add(int a, int b) {
+#         return a + b;
+#     }
+#
+#     public static void main(String[] args) {
+#         Calculator c = new Calculator();
+#         System.out.println(c.add(10, 20));
+#     }
+# }
+
+# --- FILE 3: ~/calculator-project/src/test/java/CalculatorTest.java ---
+# import org.junit.Test;
+# import static org.junit.Assert.assertEquals;
+#
+# public class CalculatorTest {
+#
+#     @Test
+#     public void testAdd() {
+#         Calculator c = new Calculator();
+#
+#         assertEquals(30, c.add(10, 20));
+#     }
+# }
+
+# --- FILE 4: Jenkins Pipeline (Jenkinsfile) ---
+# pipeline {
+#     agent any
+#
+#     stages {
+#
+#         stage('Build') {
+#             steps {
+#                 sh 'cp -r /opt/calculator-project/. .'
+#                 sh 'mvn compile'
+#             }
+#         }
+#
+#         stage('Test') {
+#             steps {
+#                 sh 'mvn test'
+#             }
+#         }
+#
+#         stage('Deploy') {
+#             steps {
+#                 sh 'mvn package -DskipTests'
+#                 sh 'mkdir -p deploy'
+#                 sh 'cp target/calculator-1.0.jar deploy/'
+#                 sh 'java -cp deploy/calculator-1.0.jar Calculator'
+#             }
+#         }
+#     }
+#
+#     post {
+#         always {
+#             junit 'target/surefire-reports/*.xml'
+#         }
+#     }
+# }
+
+# ==============================================================================
+# 4. MANUAL JENKINS GUI STEPS
+# ==============================================================================
+
+# 1. Open http://localhost:8081 in Firefox ESR
+# 2. Sign in to Jenkins
+# 3. Click "New Item"
+# 4. Enter the name "Calculator-Deployment"
+# 5. Select "Pipeline" and click "OK"
+# 6. Scroll down to the "Pipeline" section and select "Pipeline script"
+# 7. Paste the Jenkinsfile code above
+# 8. Click "Save"
+# 9. Click "Build Now"
+# 10. Open the build number -> click "Console Output" and verify Build, Test,
+#     Deploy stages, Test Result, and Workspace

@@ -1,0 +1,34 @@
+pipeline {
+    agent any
+
+    stages {
+
+        stage('Build') {
+            steps {
+                sh 'cp -r /opt/calculator-project/. .'
+                sh 'mvn compile'
+            }
+        }
+
+        stage('Test') {
+            steps {
+                sh 'mvn test'
+            }
+        }
+
+        stage('Deploy') {
+            steps {
+                sh 'mvn package -DskipTests'
+                sh 'mkdir -p deploy'
+                sh 'cp target/calculator-1.0.jar deploy/'
+                sh 'java -cp deploy/calculator-1.0.jar Calculator'
+            }
+        }
+    }
+
+    post {
+        always {
+            junit 'target/surefire-reports/*.xml'
+        }
+    }
+}
