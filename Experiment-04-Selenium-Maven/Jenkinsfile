@@ -1,0 +1,18 @@
+pipeline {
+    agent any
+
+    stages {
+        stage('Selenium Testing') {
+            steps {
+                sh 'cp -r /opt/selenium-project/. .'
+                sh 'mvn test'
+            }
+        }
+    }
+
+    post {
+        always {
+            junit 'target/surefire-reports/*.xml'
+        }
+    }
+}

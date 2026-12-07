@@ -8,7 +8,7 @@ Experiments
 | [1](./Experiment-01-Git/README.md) | Git Local Version Control | Available |
 | [2](./Experiment-02-GitHub/README.md) | GitHub Remote Version Control | Available |
 | [3](./Experiment-03-Jenkins-Pipeline/README.md) | Jenkins Scripted and Declarative Pipelines | Available |
-| 4 | Selenium Testing Using Jenkins and Maven | Coming Soon |
+| [4](./Experiment-04-Selenium-Maven/README.md) | Selenium Testing Using Jenkins and Maven | Available |
 | 5 | Jenkins Deployment and JUnit Testing | Coming Soon |
 | 6 | Docker Architecture, Lifecycle and Dockerfile | Coming Soon |
 | 7 | Docker Applications and Operating Systems | Coming Soon |

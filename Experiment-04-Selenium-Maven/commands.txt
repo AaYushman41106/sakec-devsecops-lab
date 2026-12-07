@@ -1,0 +1,158 @@
+# ==============================================================================
+# EXECUTION COMMANDS (Kali Linux)
+# Note: These commands assume a fresh practice project (~/selenium-project).
+# If ~/selenium-project already exists, inspect its contents (ls -la) before
+# repeating the experiment.
+# ==============================================================================
+
+# Verify Java
+java -version
+
+# Install Maven and Firefox
+sudo apt update
+sudo apt install maven firefox-esr -y
+
+mvn -version
+firefox-esr --version
+
+# Create Selenium project
+cd ~
+mkdir selenium-project
+cd selenium-project
+mkdir -p src/test/java
+
+# Create Maven configuration
+nano pom.xml
+
+# Paste the provided pom.xml code
+# Save and exit (Ctrl+O, Enter, Ctrl+X)
+
+# Create Selenium test case
+nano src/test/java/BrowserTest.java
+
+# Paste the provided Java code
+# Save and exit (Ctrl+O, Enter, Ctrl+X)
+
+# Run Selenium test locally
+mvn test
+
+# Prepare project for Jenkins
+sudo mkdir -p /opt/selenium-project
+
+sudo cp -r ~/selenium-project/pom.xml ~/selenium-project/src /opt/selenium-project/
+
+sudo chown -R jenkins:jenkins /opt/selenium-project
+
+# Start Jenkins
+sudo systemctl start jenkins
+sudo systemctl status jenkins --no-pager
+
+# Open Jenkins
+firefox-esr http://localhost:8081
+
+
+# ==============================================================================
+# FILE 1: ~/selenium-project/pom.xml
+# ==============================================================================
+
+# <project>
+#     <modelVersion>4.0.0</modelVersion>
+#
+#     <groupId>com.demo</groupId>
+#     <artifactId>selenium-project</artifactId>
+#     <version>1.0</version>
+#
+#     <properties>
+#         <maven.compiler.source>21</maven.compiler.source>
+#         <maven.compiler.target>21</maven.compiler.target>
+#     </properties>
+#
+#     <dependencies>
+#         <dependency>
+#             <groupId>org.seleniumhq.selenium</groupId>
+#             <artifactId>selenium-java</artifactId>
+#             <version>4.27.0</version>
+#         </dependency>
+#
+#         <dependency>
+#             <groupId>junit</groupId>
+#             <artifactId>junit</artifactId>
+#             <version>4.13.2</version>
+#             <scope>test</scope>
+#         </dependency>
+#     </dependencies>
+# </project>
+
+
+# ==============================================================================
+# FILE 2: ~/selenium-project/src/test/java/BrowserTest.java
+# ==============================================================================
+
+# import org.openqa.selenium.WebDriver;
+# import org.openqa.selenium.firefox.FirefoxDriver;
+# import org.openqa.selenium.firefox.FirefoxOptions;
+# import org.junit.Test;
+# import static org.junit.Assert.assertEquals;
+#
+# public class BrowserTest {
+#
+#     @Test
+#     public void testWebsite() {
+#
+#         FirefoxOptions options = new FirefoxOptions();
+#         options.addArguments("-headless");
+#
+#         WebDriver driver = new FirefoxDriver(options);
+#
+#         try {
+#             driver.get("https://example.com");
+#
+#             assertEquals("Example Domain", driver.getTitle());
+#
+#             System.out.println("Test Passed");
+#
+#         } finally {
+#             driver.quit();
+#         }
+#     }
+# }
+
+
+# ==============================================================================
+# FILE 3: Jenkins Pipeline Script (Jenkinsfile)
+# ==============================================================================
+
+# pipeline {
+#     agent any
+#
+#     stages {
+#         stage('Selenium Testing') {
+#             steps {
+#                 sh 'cp -r /opt/selenium-project/. .'
+#                 sh 'mvn test'
+#             }
+#         }
+#     }
+#
+#     post {
+#         always {
+#             junit 'target/surefire-reports/*.xml'
+#         }
+#     }
+# }
+
+
+# ==============================================================================
+# MANUAL JENKINS GUI STEPS
+# ==============================================================================
+
+# 1. Open http://localhost:8081 in Firefox ESR
+# 2. Sign in to Jenkins
+# 3. Click "New Item"
+# 4. Enter the name "Selenium-Testing"
+# 5. Select "Pipeline" and click "OK"
+# 6. Scroll down to the "Pipeline" section and select "Pipeline script"
+# 7. Paste the Jenkinsfile code above
+# 8. Click "Save"
+# 9. Click "Build Now"
+# 10. Open the build number -> click "Console Output" and verify "Test Result"
