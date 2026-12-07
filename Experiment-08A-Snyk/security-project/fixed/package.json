@@ -1,0 +1,9 @@
+{
+  "name": "security-project",
+  "version": "1.0.0",
+  "private": true,
+  "description": "Remediated Snyk dependency scanning demonstration",
+  "dependencies": {
+    "lodash": "4.18.1"
+  }
+}

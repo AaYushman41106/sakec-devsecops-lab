@@ -1,0 +1,78 @@
+# ==============================================================================
+# 1. ONE-TIME INSTALLATION (Requires internet access)
+# ==============================================================================
+
+# Install Node.js and npm
+sudo apt update
+sudo apt install nodejs npm -y
+
+# Verify installation
+node -v
+npm -v
+
+# Install Snyk
+sudo npm install -g snyk
+
+# Verify Snyk
+snyk --version
+
+# ==============================================================================
+# 2. CONDITIONAL PERMISSION TROUBLESHOOTING
+# (Run ONLY if Snyk fails with "EACCES: permission denied" on this directory)
+# ==============================================================================
+
+# npm root -g
+# sudo chown -R "$(whoami):$(id -gn)" /usr/local/lib/node_modules/snyk
+# snyk --version
+
+# ==============================================================================
+# 3. AUTHENTICATION (Requires internet access and browser login)
+# ==============================================================================
+
+# Authenticate Snyk
+snyk auth
+
+# ==============================================================================
+# 4. VULNERABLE DEPENDENCY INSTALLATION
+# ==============================================================================
+
+# Create JavaScript project
+cd ~
+mkdir -p security-project
+cd security-project
+
+# Initialize npm project
+npm init -y
+
+# Install vulnerable dependency (controlled educational demonstration)
+npm install lodash@4.17.15
+
+# Verify dependency
+npm list lodash
+cat package.json
+
+# ==============================================================================
+# 5. FIRST SECURITY SCAN
+# NOTE: snyk test returns a nonzero exit status when vulnerabilities are found.
+# Do NOT chain this command with && before remediation.
+# ==============================================================================
+
+snyk test
+
+# ==============================================================================
+# 6. REMEDIATION (Upgrade vulnerable dependency)
+# ==============================================================================
+
+npm install lodash@4.18.1
+
+# Verify updated dependency
+npm list lodash
+
+# ==============================================================================
+# 7. SECOND SECURITY SCAN & VERIFICATION
+# ==============================================================================
+
+snyk test
+
+# Additional security verification
+npm audit
