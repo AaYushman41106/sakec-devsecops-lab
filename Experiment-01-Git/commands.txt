@@ -1,0 +1,55 @@
+# ==============================================================================
+# ONE-TIME INSTALLATION AND CONFIGURATION
+# ==============================================================================
+
+# Installation (Requires internet access)
+sudo apt update
+sudo apt install git -y
+git --version
+
+# Configuration (Replace YOUR_GITHUB_EMAIL with your GitHub email address)
+git config --global user.name "AaYushman"
+git config --global user.email "YOUR_GITHUB_EMAIL"
+git config --global init.defaultBranch main
+git config --list
+
+# ==============================================================================
+# PRACTICAL EXECUTION (Works completely offline)
+# Note: These commands assume a fresh practice directory (~/portfolio-website).
+# If ~/portfolio-website already exists, inspect its contents (ls -la) and
+# Git status (git status) before repeating the experiment.
+# ==============================================================================
+
+# Create project and initialize Git
+cd ~
+mkdir portfolio-website
+cd portfolio-website
+git init
+
+# Create homepage
+echo "<h1>My Portfolio</h1>" > index.html
+cat index.html
+git status
+
+# Add and commit the file
+git add index.html
+git commit -m "Initial commit: add homepage"
+git status
+
+# Create feature branch and add Projects section
+git checkout -b feature/projects-section
+git branch
+echo "<section>Projects</section>" >> index.html
+cat index.html
+git add index.html
+git commit -m "Add projects section"
+
+# Merge branches
+git checkout main
+git merge feature/projects-section
+
+# Verify output
+git status
+git branch
+git log --oneline --graph --all
+cat index.html
