@@ -1,0 +1,112 @@
+# ==============================================================================
+# 1. VERIFICATION & OPTIONAL INSTALLATION
+# (Skip installation if Docker is already installed on Kali Linux)
+# ==============================================================================
+
+# Verify Docker installation
+docker --version
+
+# Optional installation if Docker is unavailable
+sudo apt update
+sudo apt install docker.io -y
+
+# Start Docker
+sudo systemctl enable docker
+sudo systemctl start docker
+sudo systemctl status docker --no-pager
+
+# Optional Docker permission configuration (trusted users only)
+sudo usermod -aG docker $USER
+newgrp docker
+
+# Verify Docker
+docker ps
+docker images
+
+# ==============================================================================
+# 2. CONTAINER LIFECYCLE OPERATIONS (Nginx Demo)
+# Note: Assumes fresh container names ("demo-container", "portfolio-container").
+# Inspect existing containers (docker ps -a) before repeating the experiment.
+# ==============================================================================
+
+# Download Nginx image
+docker pull nginx
+docker images
+
+# Create and run a container
+docker run -d --name demo-container -p 9090:80 nginx
+
+docker ps
+docker ps -a
+curl http://localhost:9090
+
+# Container lifecycle operations
+docker stop demo-container
+docker start demo-container
+docker pause demo-container
+docker unpause demo-container
+docker restart demo-container
+
+# View container details
+docker logs demo-container
+docker inspect demo-container
+
+# Stop and remove demonstration container
+docker stop demo-container
+docker rm demo-container
+docker ps -a
+
+# ==============================================================================
+# 3. CUSTOM DOCKER IMAGE CREATION & DEPLOYMENT (Portfolio Website)
+# ==============================================================================
+
+# Reuse portfolio website from Experiments 1 and 2
+cd ~/portfolio-website
+ls
+cat index.html
+
+# Create Dockerfile
+nano Dockerfile
+
+# Paste:
+# FROM nginx
+# COPY index.html /usr/share/nginx/html/index.html
+
+# Build custom Docker image (NOTE: The trailing dot "." is MANDATORY)
+docker build -t portfolio-website .
+
+# Verify image
+docker images
+
+# Run custom container
+docker run -d --name portfolio-container -p 9091:80 portfolio-website
+
+# Verify deployment
+docker ps
+curl http://localhost:9091
+
+# Final verification
+docker images
+docker ps -a
+docker logs portfolio-container
+
+
+# ==============================================================================
+# 4. DOCKERFILE AND HTML SOURCE CODE
+# ==============================================================================
+
+# --- FILE 1: ~/portfolio-website/Dockerfile (Primary) ---
+# FROM nginx
+# COPY index.html /usr/share/nginx/html/index.html
+
+# --- OPTIONAL VARIATION (Copies both index.html and contact.html) ---
+# FROM nginx
+# COPY *.html /usr/share/nginx/html/
+
+# --- FILE 2: ~/portfolio-website/index.html ---
+# <h1>My Portfolio</h1>
+# <section>Projects</section>
+# <p>Updated from GitHub</p>
+
+# --- FILE 3: ~/portfolio-website/contact.html ---
+# <h1>Contact Me</h1>
