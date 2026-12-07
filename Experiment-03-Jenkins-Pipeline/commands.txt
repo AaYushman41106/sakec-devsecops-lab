@@ -1,0 +1,118 @@
+# ==============================================================================
+# 1. ONE-TIME INSTALLATION (Requires internet access)
+# ==============================================================================
+
+# Install Java (Select Java 21 if multiple Java versions are installed)
+sudo apt update
+sudo apt install openjdk-21-jdk -y
+sudo update-alternatives --config java
+java -version
+
+# Install Jenkins
+sudo mkdir -p /etc/apt/keyrings
+
+sudo wget -O /etc/apt/keyrings/jenkins-keyring.asc https://pkg.jenkins.io/debian-stable/jenkins.io-2026.key
+
+echo "deb [signed-by=/etc/apt/keyrings/jenkins-keyring.asc] https://pkg.jenkins.io/debian-stable binary/" | sudo tee /etc/apt/sources.list.d/jenkins.list
+
+sudo apt update
+sudo apt install jenkins -y
+
+sudo systemctl enable jenkins
+sudo systemctl start jenkins
+sudo systemctl status jenkins --no-pager
+
+# ==============================================================================
+# 2. PORT CONFIGURATION (If port 8080 is occupied, e.g. by Docker)
+# ==============================================================================
+
+# Check port conflict if Jenkins fails
+sudo ss -ltnp | grep ':8080'
+sudo journalctl -u jenkins -n 50 --no-pager
+
+# Configure Jenkins port 8081
+sudo mkdir -p /etc/systemd/system/jenkins.service.d
+
+printf '[Service]\nEnvironment="JENKINS_PORT=8081"\n' | sudo tee /etc/systemd/system/jenkins.service.d/override.conf
+
+sudo systemctl daemon-reload
+sudo systemctl reset-failed jenkins
+sudo systemctl restart jenkins
+sudo systemctl status jenkins --no-pager -l
+
+# ==============================================================================
+# 3. INITIAL JENKINS SETUP (First-time setup; plugin install needs internet)
+# ==============================================================================
+
+# Retrieve initial administrator password
+sudo cat /var/lib/jenkins/secrets/initialAdminPassword
+
+# Open Jenkins
+firefox http://localhost:8081
+
+# ==============================================================================
+# 4. REGULAR PRACTICAL EXECUTION (Quick commands when already installed)
+# ==============================================================================
+
+# java -version
+# sudo systemctl start jenkins
+# sudo systemctl status jenkins --no-pager
+# firefox http://localhost:8081
+
+# ==============================================================================
+# 5. PIPELINE CODES AND GUI STEPS (Execute inside Jenkins Dashboard)
+# ==============================================================================
+
+# --- Declarative Pipeline (Job Name: Declarative-Pipeline) ---
+# GUI Steps:
+#   1. Open Jenkins dashboard (http://localhost:8081) -> Click "New Item"
+#   2. Enter name "Declarative-Pipeline" -> Select "Pipeline" -> Click "OK"
+#   3. Scroll to "Pipeline" section -> Select "Pipeline script"
+#   4. Paste the Declarative Pipeline code below -> Click "Save"
+#   5. Click "Build Now" -> Open the build number -> Click "Console Output"
+
+# pipeline {
+#     agent any
+#
+#     stages {
+#         stage('Build') {
+#             steps {
+#                 echo 'Building application'
+#             }
+#         }
+#
+#         stage('Test') {
+#             steps {
+#                 echo 'Testing application'
+#             }
+#         }
+#
+#         stage('Deploy') {
+#             steps {
+#                 echo 'Deploying application'
+#             }
+#         }
+#     }
+# }
+
+# --- Scripted Pipeline (Job Name: Scripted-Pipeline) ---
+# GUI Steps:
+#   1. Return to Jenkins dashboard -> Click "New Item"
+#   2. Enter name "Scripted-Pipeline" -> Select "Pipeline" -> Click "OK"
+#   3. Scroll to "Pipeline" section -> Select "Pipeline script"
+#   4. Paste the Scripted Pipeline code below -> Click "Save"
+#   5. Click "Build Now" -> Open the build number -> Click "Console Output"
+
+# node {
+#     stage('Build') {
+#         echo 'Building application'
+#     }
+#
+#     stage('Test') {
+#         echo 'Testing application'
+#     }
+#
+#     stage('Deploy') {
+#         echo 'Deploying application'
+#     }
+# }
