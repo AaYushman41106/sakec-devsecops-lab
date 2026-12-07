@@ -1,0 +1,108 @@
+# ==============================================================================
+# ONE-TIME INSTALLATION
+# (Skip if Git was already installed in Experiment 1)
+# ==============================================================================
+
+sudo apt update
+sudo apt install git -y
+git --version
+
+# ==============================================================================
+# CONFIGURATION
+# (Replace YOUR_GITHUB_EMAIL with your GitHub email address)
+# ==============================================================================
+
+git config --global user.name "AaYushman"
+git config --global user.email "YOUR_GITHUB_EMAIL"
+git config --global init.defaultBranch main
+
+# ==============================================================================
+# PRACTICAL EXECUTION (Requires internet access for GitHub operations)
+#
+# MANUAL STEPS REQUIRED BEFORE/DURING EXECUTION:
+#   1. Create an empty repository named "portfolio-website" on GitHub.
+#   2. Generate a Fine-Grained Personal Access Token (Contents: Read & Write)
+#      for "portfolio-website". Use your GitHub username + PAT as password.
+#   3. Replace YOUR_USERNAME below with your actual GitHub username.
+# ==============================================================================
+
+# Open existing project from Experiment 1
+cd ~/portfolio-website
+ls
+git status
+git branch
+
+# Connect remote repository
+git remote add origin https://github.com/YOUR_USERNAME/portfolio-website.git
+git remote -v
+
+# Optional temporary credential caching (avoid long-lived cache on shared PCs)
+git config --global credential.helper 'cache --timeout=86400'
+
+# Push main branch
+git push -u origin main
+
+# Push existing feature branch
+git checkout feature/projects-section
+git push -u origin feature/projects-section
+git checkout main
+
+# Create contact feature
+git checkout -b feature/contact
+echo "<h1>Contact Me</h1>" > contact.html
+git add contact.html
+git commit -m "Add contact page"
+git push -u origin feature/contact
+
+# Merge feature branch
+git checkout main
+git merge feature/contact
+git push origin main
+
+# ------------------------------------------------------------------------------
+# MANUAL STEP ON GITHUB BEFORE RUNNING PULL:
+#   Open portfolio-website on GitHub -> open index.html on main -> click Edit
+#   -> add "<p>Updated from GitHub</p>" -> commit changes to main.
+# ------------------------------------------------------------------------------
+
+# Pull remote updates
+git pull origin main
+cat index.html
+
+# Fetch remote updates
+git fetch origin
+git branch -a
+git log --oneline --graph --all
+
+# Clone repository into a separate folder
+cd ~
+git clone https://github.com/YOUR_USERNAME/portfolio-website.git portfolio-clone
+cd portfolio-clone
+ls
+git status
+git remote -v
+git log --oneline
+
+# Final verification in original repository
+cd ~/portfolio-website
+git status
+git branch -a
+git remote -v
+git log --oneline --graph --all
+cat index.html
+cat contact.html
+
+# Clear cached credentials when finished
+git credential-cache exit
+
+# ==============================================================================
+# TROUBLESHOOTING HELPERS (Run only if needed)
+# ==============================================================================
+
+# Inspect and fix an existing or incorrect remote URL
+# git remote -v
+# git remote set-url origin https://github.com/YOUR_USERNAME/portfolio-website.git
+
+# Safely integrate remote changes if push is rejected (never force-push)
+# git pull origin main
+# git push origin main

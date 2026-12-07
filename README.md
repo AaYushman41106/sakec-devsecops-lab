@@ -6,7 +6,7 @@ Experiments
 | Experiment | Topic | Status |
 |---|---|---|
 | [1](./Experiment-01-Git/README.md) | Git Local Version Control | Available |
-| 2 | GitHub Remote Version Control | Coming Soon |
+| [2](./Experiment-02-GitHub/README.md) | GitHub Remote Version Control | Available |
 | 3 | Jenkins Scripted and Declarative Pipelines | Coming Soon |
 | 4 | Selenium Testing Using Jenkins and Maven | Coming Soon |
 | 5 | Jenkins Deployment and JUnit Testing | Coming Soon |
