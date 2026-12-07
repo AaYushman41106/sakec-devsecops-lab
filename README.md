@@ -11,7 +11,7 @@ Experiments
 | [4](./Experiment-04-Selenium-Maven/README.md) | Selenium Testing Using Jenkins and Maven | Available |
 | [5](./Experiment-05-Jenkins-JUnit/README.md) | Jenkins Deployment and JUnit Testing | Available |
 | [6](./Experiment-06-Docker-Dockerfile/README.md) | Docker Architecture, Lifecycle and Dockerfile | Available |
-| 7 | Docker Applications and Operating Systems | Coming Soon |
+| [7](./Experiment-07-Docker-Applications/README.md) | Docker Applications and Operating Systems | Available |
 | 8A | Snyk Security Testing | Coming Soon |
 | 8B | SonarQube Static Code Analysis | Coming Soon |
 

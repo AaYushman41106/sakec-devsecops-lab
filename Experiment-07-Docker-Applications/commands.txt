@@ -1,0 +1,118 @@
+# ==============================================================================
+# EXPERIMENT 7 COMMANDS (INTERACTIVE STEP-BY-STEP REFERENCE)
+# NOTE: Several commands below open interactive container shells or Python.
+#       Run each section interactively in the indicated environment rather
+#       than executing this file as an unattended shell script.
+# ==============================================================================
+
+# ------------------------------------------------------------------------------
+# [ENVIRONMENT: Kali Linux Terminal] Verify & Start Docker
+# ------------------------------------------------------------------------------
+docker --version
+
+sudo systemctl start docker
+sudo systemctl status docker --no-pager
+
+docker images
+docker ps
+
+# ------------------------------------------------------------------------------
+# [ENVIRONMENT: Kali Linux Terminal] Download Required Images
+# ------------------------------------------------------------------------------
+docker pull ubuntu
+docker pull alpine
+docker pull nginx
+docker pull python:3.12-slim
+
+docker images
+
+# ------------------------------------------------------------------------------
+# [ENVIRONMENT: Kali Linux Terminal] Run Ubuntu Container
+# ------------------------------------------------------------------------------
+docker run -it --name ubuntu-demo ubuntu bash
+
+# [ENVIRONMENT: Inside Ubuntu Container Shell]
+cat /etc/os-release
+pwd
+ls
+whoami
+echo "Hello from Ubuntu"
+exit
+
+# ------------------------------------------------------------------------------
+# [ENVIRONMENT: Kali Linux Terminal] Run Alpine Container
+# ------------------------------------------------------------------------------
+docker run -it --name alpine-demo alpine sh
+
+# [ENVIRONMENT: Inside Alpine Container Shell]
+cat /etc/os-release
+pwd
+ls
+whoami
+echo "Hello from Alpine"
+exit
+
+# ------------------------------------------------------------------------------
+# [ENVIRONMENT: Kali Linux Terminal] Run Nginx Container (Port 9092)
+# ------------------------------------------------------------------------------
+docker run -d --name nginx-demo -p 9092:80 nginx
+
+docker ps
+curl http://localhost:9092
+docker logs nginx-demo
+
+# ------------------------------------------------------------------------------
+# [ENVIRONMENT: Kali Linux Terminal] Run Python Container
+# ------------------------------------------------------------------------------
+docker run -it --name python-demo python:3.12-slim python
+
+# [ENVIRONMENT: Inside Python Interpreter (>>>)]
+print("Hello from Docker")
+print(10 + 20)
+exit()
+
+# ------------------------------------------------------------------------------
+# [ENVIRONMENT: Kali Linux Terminal] Final Verification
+# ------------------------------------------------------------------------------
+docker images
+docker ps
+docker ps -a
+
+
+# ==============================================================================
+# OPTIONAL SECTIONS (Run separately as needed)
+# ==============================================================================
+
+# --- Optional 1: Restart Existing Containers ---
+# [Kali Terminal] -> [Inside Container]
+# docker start -ai ubuntu-demo
+#   (Inside Ubuntu): exit
+# docker start -ai alpine-demo
+#   (Inside Alpine): exit
+# docker start -ai python-demo
+#   (Inside Python): print("Python restarted")
+#                    exit()
+
+# --- Optional 2: Run Python Source File (examples/hello.py) ---
+# [Kali Terminal]
+# cd ~
+# mkdir -p docker-python-demo
+# cd docker-python-demo
+# nano hello.py
+#   (Paste:
+#     print("Hello from Docker")
+#     print(10 + 20)
+#   )
+# docker run --rm \
+# -v "$(pwd):/app:ro" \
+# -w /app \
+# python:3.12-slim python hello.py
+
+# --- Optional 3: Cleanup Only Experiment 7 Containers ---
+# [Kali Terminal] (Do NOT remove unrelated containers or Docker images)
+# docker stop nginx-demo
+# docker rm ubuntu-demo
+# docker rm alpine-demo
+# docker rm nginx-demo
+# docker rm python-demo
+# docker ps -a
