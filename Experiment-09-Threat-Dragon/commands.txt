@@ -1,0 +1,119 @@
+# ==============================================================================
+# 1. TERMINAL COMMANDS (Kali Linux + Docker Engine)
+# Verified against official OWASP Threat Dragon v2.x Docker documentation:
+#   - Official image tag: owasp/threat-dragon:stable (no :latest tag published)
+#   - Required .env variables: NODE_ENV, SERVER_API_PROTOCOL,
+#     ENCRYPTION_JWT_SIGNING_KEY, ENCRYPTION_JWT_REFRESH_SIGNING_KEY,
+#     ENCRYPTION_KEYS
+#   - Default container port: 3000
+# ==============================================================================
+
+# Verify Docker
+docker --version
+
+# Start Docker
+sudo systemctl start docker
+
+sudo systemctl status docker --no-pager
+
+# Download Threat Dragon (use :stable, NOT :latest)
+docker pull owasp/threat-dragon:stable
+
+# Verify image
+docker images
+
+# Create project directory
+cd ~
+mkdir -p threat-dragon
+cd threat-dragon
+
+# Create environment configuration (keeps generated random keys local only)
+cat > .env <<EOF
+NODE_ENV=development
+SERVER_API_PROTOCOL=http
+ENCRYPTION_JWT_SIGNING_KEY=$(openssl rand -hex 16)
+ENCRYPTION_JWT_REFRESH_SIGNING_KEY=$(openssl rand -hex 16)
+ENCRYPTION_KEYS=[{"isPrimary":true,"id":0,"value":"$(openssl rand -hex 16)"}]
+EOF
+
+# Protect configuration
+chmod 600 .env
+
+# Run Threat Dragon (binds to localhost:3000 and mounts .env into /app/.env)
+docker run -d --name threat-dragon \
+-p 127.0.0.1:3000:3000 \
+-v "$(pwd)/.env:/app/.env" \
+owasp/threat-dragon:stable
+
+# Verify container
+docker ps
+docker ps -a
+
+# Check logs
+docker logs threat-dragon
+
+# Open dashboard
+firefox-esr http://localhost:3000
+
+
+# ==============================================================================
+# 2. COMPLETE GUI PROCEDURE (Inside OWASP Threat Dragon at http://localhost:3000)
+# ==============================================================================
+
+# --- A. Create the Threat Model ---
+# 1. Open http://localhost:3000 in Firefox ESR.
+# 2. Click "Login to Local Session" (avoids needing GitHub OAuth).
+# 3. Click "Create a new empty threat model" (or Create New Model).
+# 4. Enter Model Information:
+#      - Model Title: Login and Authentication System
+#      - Owner: AaYushman Parab
+#      - Description: Threat modelling of a web-based authentication system
+# 5. Add/configure a STRIDE diagram:
+#      - Diagram Title: Login System DFD
+#      - Methodology: STRIDE
+# 6. Save the threat model and open the diagram workspace.
+
+# --- B. Build the Data Flow Diagram (DFD) ---
+# 1. Add External Entity / Actor: "User" (place OUTSIDE the trust boundary).
+# 2. Add Trust Boundary: "Application Trust Boundary".
+# 3. Add Process inside the trust boundary: "Login Application".
+# 4. Add Data Store inside the trust boundary: "User Database".
+# 5. Connect the four Data Flows:
+#      - User -> Login Application : Login Credentials
+#      - Login Application -> User Database : Authentication Query
+#      - User Database -> Login Application : User Record
+#      - Login Application -> User : Login Response
+
+# --- C. Add STRIDE Threats and Proposed Mitigations ---
+# Repeat for each threat below by selecting the affected component/data flow ->
+# Threats -> New Threat -> enter Title, STRIDE Category, Status (Open), Severity,
+# Description, Mitigation -> Save:
+#
+#   T1 | Spoofing | Login Application | High
+#      Title: Unauthorized User Impersonation
+#      Mitigation: Implement MFA, secure authentication mechanisms, login rate limiting.
+#
+#   T2 | Tampering | Login Credentials (data flow) | High
+#      Title: Modification of Login Data
+#      Mitigation: Use HTTPS and TLS, validate input on server, protect integrity.
+#
+#   T3 | Repudiation | Login Application | Medium
+#      Title: Missing Authentication Audit Logs
+#      Mitigation: Maintain protected audit logs with timestamps & user IDs (never passwords).
+#
+#   T4 | Information Disclosure | User Database | High
+#      Title: Exposure of Sensitive User Information
+#      Mitigation: Hash passwords (Argon2id/bcrypt), restrict DB access, encrypt sensitive data.
+#
+#   T5 | Denial of Service | Login Application | Medium
+#      Title: Excessive Authentication Requests
+#      Mitigation: Implement request rate limiting, monitor traffic, configure resource limits.
+#
+#   T6 | Elevation of Privilege | Login Application | High
+#      Title: Unauthorized Administrative Access
+#      Mitigation: Implement RBAC, enforce least privilege, validate server-side permissions.
+
+# --- D. Save and Export ---
+# 1. Save the diagram and threat model.
+# 2. Export/Download JSON (suggested name: login-system-threat-model.json).
+# 3. Generate/Print PDF Report (suggested name: login-system-threat-report.pdf).
